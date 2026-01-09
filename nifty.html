@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>NSE Nifty 50 Ticker</title>
+  <style>
+    body { margin:0; background:black; }
+
+    .ticker {
+      background: black;
+      font-family: Arial, sans-serif;
+      font-size: 48px;
+      font-weight: bold;
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 10px 0;
+    }
+
+    .ticker span {
+      padding: 0 40px;
+    }
+
+    .ticker-content {
+      display: inline-block;
+      animation: scroll 60s linear infinite;
+    }
+
+    @keyframes scroll {
+      from { transform: translateX(0%); }
+      to { transform: translateX(-100%); }
+    }
+
+    .up { color: lime; }
+    .down { color: red; }
+  </style>
+</head>
+<body>
+  <div class="ticker">
+    <div id="ticker-content" class="ticker-content">
+      Loading Nifty 50 data...
+    </div>
+  </div>
+
+  <script>
+    async function fetchNiftyData() {
+      try {
+        // Example: Yahoo Finance API (via RapidAPI or similar)
+        const response = await fetch("https://query1.finance.yahoo.com/v7/finance/quote?symbols=^NSEI");
+        const data = await response.json();
+
+        // Extract Nifty index value
+        const nifty = data.quoteResponse.result[0];
+        const price = nifty.regularMarketPrice;
+        const change = nifty.regularMarketChange;
+        const changePercent = nifty.regularMarketChangePercent;
+
+        // Build ticker string
+        const directionClass = change >= 0 ? "up" : "down";
+        const arrow = change >= 0 ? "▲" : "▼";
+
+        document.getElementById("ticker-content").innerHTML =
+          `<span class="${directionClass}">Nifty 50: ${price} (${change.toFixed(2)} ${arrow}, ${changePercent.toFixed(2)}%)</span>`;
+      } catch (err) {
+        document.getElementById("ticker-content").innerHTML = "Error loading data";
+        console.error(err);
+      }
+    }
+
+    // Fetch immediately and refresh every 60 seconds
+    fetchNiftyData();
+    setInterval(fetchNiftyData, 60000);
+  </script>
+</body>
+</html>
